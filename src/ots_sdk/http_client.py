@@ -7,6 +7,7 @@ from azure.identity import (
 )
 from azure.core.credentials import TokenCredential
 import requests
+from requests.adapters import HTTPAdapter
 import logging
 
 from ots_sdk.helpers import retry
@@ -23,6 +24,8 @@ RequestType = Literal["get", "put", "post", "patch", "delete"]
 
 # (connect, read) seconds, so stalled requests fail and can be retried.
 DEFAULT_TIMEOUT = (10.0, 120.0)
+# Connections kept alive per host for moderately concurrent callers.
+DEFAULT_POOL_SIZE = 32
 
 logger = logging.getLogger(__name__)
 version = metadata.version("ots_sdk")
@@ -99,6 +102,7 @@ def get_interactive_browser_credential(
 
 @retry(logger=logger)
 def _request(
+    session: requests.Session,
     request_type: RequestType,
     url: str,
     headers: Dict[str, Any],
@@ -107,7 +111,7 @@ def _request(
     timeout: Optional[Union[float, Tuple[float, float]]] = None,
 ) -> Union[Dict[str, Any], bytes]:
 
-    response = requests.request(
+    response = session.request(
         request_type,
         url,
         headers=headers,
@@ -129,10 +133,8 @@ class HttpClient:
         azure_credential: TokenCredential,
         resource_id: str,
         timeout: Optional[Union[float, Tuple[float, float]]] = DEFAULT_TIMEOUT,
+        pool_size: int = DEFAULT_POOL_SIZE,
     ):
-        self._azure_credential = azure_credential
-        self._resource_id = resource_id
-        self._timeout = timeout
 
     def request(
         self,
@@ -153,6 +155,7 @@ class HttpClient:
             "User-Agent": f"Omnia Timeseries SDK/{version} {system_version_string}",
         }
         return _request(
+            session=self._session,
             request_type=request_type,
             url=url,
             headers=headers,

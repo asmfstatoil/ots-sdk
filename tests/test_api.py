@@ -15,7 +15,7 @@ from ots_sdk.api import (
     IMSSubscriptionsAPI,
     IMSSubscriptionsManagementAPI,
 )
-from ots_sdk.http_client import DEFAULT_TIMEOUT, TimeseriesRequestFailedException
+from ots_sdk.http_client import DEFAULT_POOL_SIZE, DEFAULT_TIMEOUT, TimeseriesRequestFailedException
 from ots_sdk.helpers import max_retry_after_seconds
 
 
@@ -510,6 +510,20 @@ def should_send_timeout_on_requests(api):
     assert transport.last_request.timeout == DEFAULT_TIMEOUT
 
 
+def should_pool_connections_in_shared_session(api):
+    adapter = api._http_client._session.get_adapter("https://test")
+    assert adapter._pool_maxsize == DEFAULT_POOL_SIZE
+    assert adapter._pool_connections == DEFAULT_POOL_SIZE
+
+
+def should_close_session_when_http_client_context_exits(api, monkeypatch):
+    closed = []
+    monkeypatch.setattr(api._http_client._session, "close", lambda: closed.append(True))
+    with api._http_client:
+        pass
+    assert closed == [True]
+
+
 @pytest.mark.parametrize(
     "api_class",
     [
@@ -623,3 +637,17 @@ def should_not_retry_post_on_read_timeout(api, mocker_sleep):
             api._http_client.request("post", "https://test/1234/data", payload={})
     assert mocker_sleep == []
     assert transport.call_count == 1
+def should_forward_close_and_context_manager_to_http_client(api_class, monkeypatch):
+    api = api_class(
+        azure_credential=DummyCredentials(), environment=TimeseriesEnvironment.Dev()
+    )
+    closed = []
+    monkeypatch.setattr(api._http_client, "close", lambda: closed.append(True))
+
+    api.close()
+    assert closed == [True]
+
+    closed.clear()
+    with api as entered:
+        assert entered is api
+    assert closed == [True]

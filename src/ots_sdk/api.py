@@ -292,6 +292,15 @@ class IMSMetadataAPI:
         )
         self._base_url = apiEnvironment.base_url.rstrip("/")
 
+    def close(self) -> None:
+        self._http_client.close()
+
+    def __enter__(self) -> "IMSMetadataAPI":
+        return self
+
+    def __exit__(self, *exc_info: Any) -> None:
+        self.close()
+
     def search(
         self,
         tag: Optional[str] = None,
@@ -339,6 +348,15 @@ class IMSSubscriptionsAPI:
             timeout=timeout,
         )
         self._base_url = apiEnvironment.base_url.rstrip("/")
+
+    def close(self) -> None:
+        self._http_client.close()
+
+    def __enter__(self) -> "IMSSubscriptionsAPI":
+        return self
+
+    def __exit__(self, *exc_info: Any) -> None:
+        self.close()
 
     def search(
         self,
@@ -431,6 +449,15 @@ class IMSSubscriptionsManagementAPI:
         )
         self._base_url = apiEnvironment.base_url.rstrip("/")
 
+    def close(self) -> None:
+        self._http_client.close()
+
+    def __enter__(self) -> "IMSSubscriptionsManagementAPI":
+        return self
+
+    def __exit__(self, *exc_info: Any) -> None:
+        self.close()
+
     def get_subscription_counter_by_system_code(
         self,
         systemCode: str,
@@ -490,6 +517,15 @@ class TimeseriesAPI:
         )
         self._base_url = apiEnvironment.base_url.rstrip("/")
         self._debug_mode = False
+
+    def close(self) -> None:
+        self._http_client.close()
+
+    def __enter__(self) -> "TimeseriesAPI":
+        return self
+
+    def __exit__(self, *exc_info: Any) -> None:
+        self.close()
 
     def _add_debug_param(self, params: Dict[str, Any]) -> Dict[str, Any]:
         if self._debug_mode:
