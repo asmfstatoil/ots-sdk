@@ -9,7 +9,12 @@ import pytest
 import requests
 from azure.core.credentials import AccessToken
 from ots_sdk import TimeseriesAPI, TimeseriesEnvironment
-from ots_sdk.api import FederationSource, IMSSubscriptionsManagementAPI
+from ots_sdk.api import (
+    FederationSource,
+    IMSMetadataAPI,
+    IMSSubscriptionsAPI,
+    IMSSubscriptionsManagementAPI,
+)
 from ots_sdk.http_client import DEFAULT_TIMEOUT, TimeseriesRequestFailedException
 from ots_sdk.helpers import max_retry_after_seconds
 
@@ -503,6 +508,25 @@ def should_send_timeout_on_requests(api):
         transport.get("https://test/1234/data", json={"data": {"items": []}})
         api.get_datapoints("1234")
     assert transport.last_request.timeout == DEFAULT_TIMEOUT
+
+
+@pytest.mark.parametrize(
+    "api_class",
+    [
+        TimeseriesAPI,
+        IMSMetadataAPI,
+        IMSSubscriptionsAPI,
+        IMSSubscriptionsManagementAPI,
+    ],
+)
+@pytest.mark.parametrize("timeout", [(2.0, 5.0), None])
+def should_forward_timeout_from_api_constructor(api_class, timeout):
+    api = api_class(
+        azure_credential=DummyCredentials(),
+        environment=TimeseriesEnvironment.Dev(),
+        timeout=timeout,
+    )
+    assert api._http_client._timeout == timeout
 
 
 def should_honor_retry_after_when_retrying(api, mocker_sleep):

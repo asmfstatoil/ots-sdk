@@ -1,9 +1,10 @@
 from dataclasses import dataclass
-from typing import Any, Dict, List, Literal, Optional
+from typing import Any, Dict, List, Literal, Optional, Tuple, Union
 import pandas as pd
 from azure.core.credentials import TokenCredential
 from ots_sdk.helpers import _ots_response_to_series
 from ots_sdk.http_client import (
+    DEFAULT_TIMEOUT,
     HttpClient,
     ContentType,
     get_interactive_browser_credential,
@@ -266,6 +267,7 @@ class IMSMetadataAPI:
         self,
         azure_credential: Optional[TokenCredential] = None,
         environment: TimeseriesEnvironment = TimeseriesEnvironment.Prod(),
+        timeout: Optional[Union[float, Tuple[float, float]]] = DEFAULT_TIMEOUT,
     ):
         """Initialize a new TimeseriesAPI connector client.
 
@@ -273,6 +275,7 @@ class IMSMetadataAPI:
             azure_credential (Optional[TokenCredential], optional): Azure credential instance used for authenticating.
         Defaults to None, which will use interactive browser authentication.
             environment (TimeseriesEnvironment, optional): Which environment to connecto to. Defaults to TimeseriesEnvironment.Prod().
+            timeout (Optional[Union[float, Tuple[float, float]]], optional): Request timeout in seconds. Defaults to DEFAULT_TIMEOUT; pass None to disable.
         """
         if azure_credential is None:
             azure_credential = get_interactive_browser_credential()
@@ -283,7 +286,9 @@ class IMSMetadataAPI:
             )
         apiEnvironment = IMSMetadataApiEnvironment(environment)
         self._http_client = HttpClient(
-            azure_credential=azure_credential, resource_id=apiEnvironment.resource_id
+            azure_credential=azure_credential,
+            resource_id=apiEnvironment.resource_id,
+            timeout=timeout,
         )
         self._base_url = apiEnvironment.base_url.rstrip("/")
 
@@ -318,7 +323,10 @@ class IMSSubscriptionsAPI:
     """
 
     def __init__(
-        self, azure_credential: TokenCredential, environment: TimeseriesEnvironment
+        self,
+        azure_credential: TokenCredential,
+        environment: TimeseriesEnvironment,
+        timeout: Optional[Union[float, Tuple[float, float]]] = DEFAULT_TIMEOUT,
     ):
         if not isinstance(environment, TimeseriesEnvironment):
             raise TypeError(
@@ -326,7 +334,9 @@ class IMSSubscriptionsAPI:
             )
         apiEnvironment = IMSSubscriptionsAPIEnvironment(environment)
         self._http_client = HttpClient(
-            azure_credential=azure_credential, resource_id=apiEnvironment.resource_id
+            azure_credential=azure_credential,
+            resource_id=apiEnvironment.resource_id,
+            timeout=timeout,
         )
         self._base_url = apiEnvironment.base_url.rstrip("/")
 
@@ -404,7 +414,10 @@ class IMSSubscriptionsManagementAPI:
     """
 
     def __init__(
-        self, azure_credential: TokenCredential, environment: TimeseriesEnvironment
+        self,
+        azure_credential: TokenCredential,
+        environment: TimeseriesEnvironment,
+        timeout: Optional[Union[float, Tuple[float, float]]] = DEFAULT_TIMEOUT,
     ):
         if not isinstance(environment, TimeseriesEnvironment):
             raise TypeError(
@@ -412,7 +425,9 @@ class IMSSubscriptionsManagementAPI:
             )
         apiEnvironment = IMSSubscriptionsManagementAPIEnvironment(environment)
         self._http_client = HttpClient(
-            azure_credential=azure_credential, resource_id=apiEnvironment.resource_id
+            azure_credential=azure_credential,
+            resource_id=apiEnvironment.resource_id,
+            timeout=timeout,
         )
         self._base_url = apiEnvironment.base_url.rstrip("/")
 
@@ -459,6 +474,7 @@ class TimeseriesAPI:
         self,
         azure_credential: Optional[TokenCredential] = None,
         environment: TimeseriesEnvironment = TimeseriesEnvironment.Prod(),
+        timeout: Optional[Union[float, Tuple[float, float]]] = DEFAULT_TIMEOUT,
     ):
         if azure_credential is None:
             azure_credential = get_interactive_browser_credential()
@@ -468,7 +484,9 @@ class TimeseriesAPI:
             )
         apiEnvironment = TimeseriesApiEnvironment(environment)
         self._http_client = HttpClient(
-            azure_credential=azure_credential, resource_id=apiEnvironment.resource_id
+            azure_credential=azure_credential,
+            resource_id=apiEnvironment.resource_id,
+            timeout=timeout,
         )
         self._base_url = apiEnvironment.base_url.rstrip("/")
         self._debug_mode = False
