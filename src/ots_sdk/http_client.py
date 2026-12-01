@@ -135,6 +135,22 @@ class HttpClient:
         timeout: Optional[Union[float, Tuple[float, float]]] = DEFAULT_TIMEOUT,
         pool_size: int = DEFAULT_POOL_SIZE,
     ):
+        self._azure_credential = azure_credential
+        self._resource_id = resource_id
+        self._timeout = timeout
+        self._session = requests.Session()
+        adapter = HTTPAdapter(pool_connections=pool_size, pool_maxsize=pool_size)
+        self._session.mount("https://", adapter)
+        self._session.mount("http://", adapter)
+
+    def close(self) -> None:
+        self._session.close()
+
+    def __enter__(self) -> "HttpClient":
+        return self
+
+    def __exit__(self, *exc_info: Any) -> None:
+        self.close()
 
     def request(
         self,
