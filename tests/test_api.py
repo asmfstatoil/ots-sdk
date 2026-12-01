@@ -8,7 +8,12 @@ import requests_mock
 import pytest
 from azure.core.credentials import AccessToken
 from ots_sdk import TimeseriesAPI, TimeseriesEnvironment
-from ots_sdk.api import FederationSource, IMSSubscriptionsManagementAPI
+from ots_sdk.api import (
+    FederationSource,
+    IMSMetadataAPI,
+    IMSSubscriptionsAPI,
+    IMSSubscriptionsManagementAPI,
+)
 from ots_sdk.http_client import DEFAULT_POOL_SIZE, TimeseriesRequestFailedException
 
 
@@ -500,4 +505,29 @@ def should_close_session_when_http_client_context_exits(api, monkeypatch):
     monkeypatch.setattr(api._http_client._session, "close", lambda: closed.append(True))
     with api._http_client:
         pass
+    assert closed == [True]
+
+
+@pytest.mark.parametrize(
+    "api_class",
+    [
+        TimeseriesAPI,
+        IMSMetadataAPI,
+        IMSSubscriptionsAPI,
+        IMSSubscriptionsManagementAPI,
+    ],
+)
+def should_forward_close_and_context_manager_to_http_client(api_class, monkeypatch):
+    api = api_class(
+        azure_credential=DummyCredentials(), environment=TimeseriesEnvironment.Dev()
+    )
+    closed = []
+    monkeypatch.setattr(api._http_client, "close", lambda: closed.append(True))
+
+    api.close()
+    assert closed == [True]
+
+    closed.clear()
+    with api as entered:
+        assert entered is api
     assert closed == [True]
