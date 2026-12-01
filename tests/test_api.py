@@ -637,6 +637,17 @@ def should_not_retry_post_on_read_timeout(api, mocker_sleep):
             api._http_client.request("post", "https://test/1234/data", payload={})
     assert mocker_sleep == []
     assert transport.call_count == 1
+
+
+@pytest.mark.parametrize(
+    "api_class",
+    [
+        TimeseriesAPI,
+        IMSMetadataAPI,
+        IMSSubscriptionsAPI,
+        IMSSubscriptionsManagementAPI,
+    ],
+)
 def should_forward_close_and_context_manager_to_http_client(api_class, monkeypatch):
     api = api_class(
         azure_credential=DummyCredentials(), environment=TimeseriesEnvironment.Dev()
