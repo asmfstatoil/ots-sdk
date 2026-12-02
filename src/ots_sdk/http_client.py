@@ -132,8 +132,8 @@ class HttpClient:
         self,
         azure_credential: TokenCredential,
         resource_id: str,
-        timeout: Optional[Union[float, Tuple[float, float]]] = DEFAULT_TIMEOUT,
         pool_size: int = DEFAULT_POOL_SIZE,
+        timeout: Optional[Union[float, Tuple[float, float]]] = DEFAULT_TIMEOUT,
     ):
         self._azure_credential = azure_credential
         self._resource_id = resource_id
